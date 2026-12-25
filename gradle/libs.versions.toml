@@ -39,7 +39,7 @@ indra = "4.1.0"
 sponge-gradle = "2.5.1"
 shadow = "9.6.1"
 mod-publish-plugin = "2.2.1"
-loom = "1.19.349"
+loom = "1.20.351"
 mdg = "2.0.148"
 paperweight = "2.0.0-beta.24"
 cloud-build-logic = "0.0.23"
@@ -101,7 +101,7 @@ mixin = { group = "org.spongepowered", name = "mixin", version = "0.8.7" }
 
 fabricApi = { group = "net.fabricmc.fabric-api", name = "fabric-api", version.ref = "fabricApi" }
 fabricLoader = { group = "net.fabricmc", name = "fabric-loader", version.ref = "fabricLoader" }
-fabricPermissionsApi = "me.lucko:fabric-permissions-api:0.7.0"
+fabricPermissionsApi = "me.lucko:fabric-permissions-api:0.7.2"
 
 minecraft = { group = "com.mojang", name = "minecraft", version.ref = "minecraft" }
 

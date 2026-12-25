@@ -39,7 +39,6 @@ public final class ChunkSnapshotFactory {
      * @param level the level containing the chunk
      * @param chunk the chunk to snapshot
      * @return the captured snapshot
-     * @throws IllegalStateException if the required world-surface heightmap is missing
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ChunkSnapshot snapshotLiveChunk(final Level level, final ChunkAccess chunk) {
@@ -50,12 +49,6 @@ public final class ChunkSnapshotFactory {
         final SectionData<Holder<Biome>>[] biomes = new SectionData[sectionCount];
 
         final boolean[] empty = new boolean[sectionCount];
-        if (!chunk.hasPrimedHeightmap(Heightmap.Types.WORLD_SURFACE)) {
-            throw new IllegalStateException("Expected WORLD_SURFACE heightmap to be present, but it wasn't! " + chunk.getPos());
-        }
-        final Map<Heightmap.Types, HeightmapSnapshot> heightmaps = new EnumMap<>(ChunkSnapshotImpl.EMPTY_HEIGHTMAPS);
-        heightmaps.put(Heightmap.Types.WORLD_SURFACE, new HeightmapSnapshot(chunk, heightAccessor, Heightmap.Types.WORLD_SURFACE));
-
         for (int i = 0; i < sectionCount; i++) {
             final boolean sectionEmpty = sections[i].hasOnlyAir();
             empty[i] = sectionEmpty;
@@ -68,6 +61,12 @@ public final class ChunkSnapshotFactory {
 
             biomes[i] = SectionData.of(sections[i].getBiomes().copy());
         }
+
+        // A chunk that is only partially loaded after a world upgrade can lack the heightmap, although it is complete
+        final Map<Heightmap.Types, HeightmapSnapshot> heightmaps = new EnumMap<>(ChunkSnapshotImpl.EMPTY_HEIGHTMAPS);
+        heightmaps.put(Heightmap.Types.WORLD_SURFACE, chunk.hasPrimedHeightmap(Heightmap.Types.WORLD_SURFACE)
+            ? new HeightmapSnapshot(chunk, heightAccessor, Heightmap.Types.WORLD_SURFACE)
+            : HeightmapSnapshot.computeWorldSurface(heightAccessor, states, empty));
 
         return new ChunkSnapshotImpl(
             heightAccessor,
